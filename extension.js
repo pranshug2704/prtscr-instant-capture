@@ -132,14 +132,16 @@ export default class PrtScrInstantCaptureExtension extends Extension {
             return;
 
         this._overlay = new SelectionOverlay();
-        this._overlay.connect('selected', (_o, geometry) => {
-            this._closeOverlay();
-            this._captureGeometry(geometry).catch(e => {
-                console.error(e, 'PrtScr Instant Capture failed');
-                Main.notifyError('Screenshot failed', e.message);
-            });
-        });
-        this._overlay.connect('cancelled', () => this._closeOverlay());
+        this._overlaySignalIds = [
+            this._overlay.connect('selected', (_o, geometry) => {
+                this._closeOverlay();
+                this._captureGeometry(geometry).catch(e => {
+                    console.error(e, 'PrtScr Instant Capture failed');
+                    Main.notifyError('Screenshot failed', e.message);
+                });
+            }),
+            this._overlay.connect('cancelled', () => this._closeOverlay()),
+        ];
 
         Main.layoutManager.screenshotUIGroup.add_child(this._overlay);
         this._grab = global.stage.grab(this._overlay);
@@ -152,6 +154,8 @@ export default class PrtScrInstantCaptureExtension extends Extension {
             this._grab = null;
         }
         if (this._overlay) {
+            this._overlaySignalIds.forEach(id => this._overlay.disconnect(id));
+            this._overlaySignalIds = [];
             this._overlay.destroy();
             this._overlay = null;
         }

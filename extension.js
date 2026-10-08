@@ -146,6 +146,10 @@ export default class PrtScrInstantCaptureExtension extends Extension {
         Main.layoutManager.screenshotUIGroup.add_child(this._overlay);
         this._grab = global.stage.grab(this._overlay);
         this._overlay.grab_key_focus();
+
+        // A fullscreen window (e.g. a game) is normally scanned out directly,
+        // bypassing the compositor, so the overlay wouldn't actually be drawn.
+        global.display.get_compositor().disable_unredirect();
     }
 
     _closeOverlay() {
@@ -154,6 +158,7 @@ export default class PrtScrInstantCaptureExtension extends Extension {
             this._grab = null;
         }
         if (this._overlay) {
+            global.display.get_compositor().enable_unredirect();
             this._overlaySignalIds.forEach(id => this._overlay.disconnect(id));
             this._overlaySignalIds = [];
             this._overlay.destroy();

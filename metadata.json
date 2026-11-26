@@ -2,6 +2,6 @@
   "uuid": "prtscr-instant-capture@pranshug2704.github.io",
   "name": "PrtScr Instant Capture",
   "description": "Windows-style Print Screen: drag to select an area and it is captured the moment you release the mouse, saved to Pictures/Screenshots and copied to the clipboard. Press Esc to cancel.",
-  "shell-version": ["50"],
+  "shell-version": ["50", "51"],
   "url": "https://github.com/pranshug2704/prtscr-instant-capture"
 }

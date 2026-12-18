@@ -10,6 +10,8 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+Gio._promisify(Gio.File.prototype, 'replace_contents_bytes_async', 'replace_contents_finish');
+
 const UI_MODES = Shell.ActionMode.ALL & ~Shell.ActionMode.LOGIN_SCREEN;
 
 const SelectionOverlay = GObject.registerClass({
@@ -18,8 +20,8 @@ const SelectionOverlay = GObject.registerClass({
         'cancelled': {},
     },
 }, class SelectionOverlay extends St.Widget {
-    _init() {
-        super._init({
+    constructor() {
+        super({
             reactive: true,
             can_focus: true,
             x: 0,
@@ -185,8 +187,8 @@ export default class PrtScrInstantCaptureExtension extends Extension {
         const now = GLib.DateTime.new_now_local();
         const path = GLib.build_filenamev(
             [dir, `Screenshot_${now.format('%Y-%m-%d_%H-%M-%S')}.png`]);
-        Gio.File.new_for_path(path).replace_contents(
-            bytes.get_data(), null, false, Gio.FileCreateFlags.NONE, null);
+        await Gio.File.new_for_path(path).replace_contents_bytes_async(
+            bytes, null, false, Gio.FileCreateFlags.NONE, null);
 
         St.Clipboard.get_default().set_content(
             St.ClipboardType.CLIPBOARD, 'image/png', bytes);
